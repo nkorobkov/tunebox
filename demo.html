@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Entry page of the demo build (vite.demo.config.js → dist-demo/index.html,
+     served at demo.tunebox.net). The app runs against an in-page fake
+     PocketBase (src/demo/), so connect-src only needs the real PocketBase for
+     the public thesession.org proxy. No service worker, no analytics, no
+     inline scripts. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/tunebook-logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <meta name="theme-color" content="#101828" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://pb.home.nkorobkov.com https://paulrosen.github.io; img-src 'self' https://i.ytimg.com data: blob:; media-src 'self' https://paulrosen.github.io blob:; frame-src https://www.youtube-nocookie.com blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <title>TuneBox demo — try the tunebook and practice planner</title>
+    <meta name="description" content="Try TuneBox with a sample library: add tunes, track progress per instrument, and practise with a generated backing band. No account needed." />
+    <link rel="canonical" href="https://tunebox.net/" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/demo/main.jsx"></script>
+  </body>
+</html>

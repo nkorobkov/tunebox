@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:demo": "vite --config vite.demo.config.js",
     "build": "vite build && node scripts/prerender.mjs",
+    "build:demo": "vite build --config vite.demo.config.js && node scripts/finish-demo-build.mjs",
     "preview": "vite preview",
     "postinstall": "node scripts/copy-vendor-assets.mjs"
   },

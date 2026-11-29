@@ -200,6 +200,9 @@ export function LandingPage() {
               </button>
               {error && <p class="text-sm text-red-600">{error}</p>}
               <p class="text-sm text-gray-500">Free · Nothing to install · Your data exports anytime</p>
+              <a href="https://demo.tunebox.net/" class="text-sm text-blue-600 hover:underline">
+                Try the demo with a sample library — no account needed
+              </a>
               <a href="/play-sheet-music/" class="text-sm text-blue-600 hover:underline">
                 Have a tune on paper? Play sheet music from a photo — no account needed
               </a>

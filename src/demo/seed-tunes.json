@@ -1,0 +1,121 @@
+[
+{
+"id": 55,
+"name": "The Kesh",
+"type": "jig",
+"key": "Gmajor",
+"abc": "|:G3 GAB|A3 ABd|edd gdd|edB dBA|! GAG GAB|ABA ABd|edd gdd|BAF G3:|! |:B2B d2d|ege dBA|B2B dBG|ABA AGA|! BAB d^cd|ege dBd|gfg aga|bgg g3:|"
+},
+{
+"id": 71,
+"name": "Morrison's",
+"type": "jig",
+"key": "Edorian",
+"abc": "|:E3 B3|EBE AFD|EDE B3|dcB AFD|! E3 B3|EBE AFD|G3 FGA|dAG FED:|! Bee fee|aee fee|Bee fee|a2g fed|! Bee fee|aee fee|gfe d2A|BAG FGA|! Bee fee|aee fee|Bee fee|faf def|! g3 gfe|def g2d|edc d2A|BAG FED|"
+},
+{
+"id": 1,
+"name": "Cooley's",
+"type": "reel",
+"key": "Edorian",
+"abc": "|:D2|EBBA B2 EB|B2 AB dBAG|FDAD BDAD|FDAD dAFD|! EBBA B2 EB|B2 AB defg|afec dBAF|DEFD E2:|! |:gf|eB B2 efge|eB B2 gedB|A2 FA DAFA|A2 FA defg|! eB B2 eBgB|eB B2 defg|afec dBAF|DEFD E2:|"
+},
+{
+"id": 27,
+"name": "Drowsy Maggie",
+"type": "reel",
+"key": "Edorian",
+"abc": "|:E2BE dEBE|E2BE AFDF|E2BE dEBE|BABc dAFD:|! d2fd c2ec|defg afge|d2fd c2ec|BABc dAFA|! d2fd c2ec|defg afge|afge fded|BABc dAFD|"
+},
+{
+"id": 10,
+"name": "The Butterfly",
+"type": "slip jig",
+"key": "Eminor",
+"abc": "|:B2E G2E F3|B2E G2E FED|B2E G2E F3|B2d d2B AFD:|! |:B2d e2f g3|B2d g2e dBA|B2d e2f g2a|b2a g2e dBA:|! |:B3 B2A G2A|B3 BAB dBA|B3 B2A G2A|B2d g2e dBA:|"
+},
+{
+"id": 9,
+"name": "Banish Misfortune",
+"type": "jig",
+"key": "Dmixolydian",
+"abc": "|:fed cAG|A2d cAG|F2D DED|FEF GFG|! AGA cAG|AGA cde|fed cAG|Ad^c d3:|! |:f2d d^cd|f2g agf|e2c cBc|e2f gfe|! f2g agf|e2f gfe|fed cAG|Ad^c d3:|! |:f2g e2f|d2e c2d|ABA GAG|F2F GED|! c3 cAG|AGA cde|fed cAG|Ad^c d3:|"
+},
+{
+"id": 108,
+"name": "Out On The Ocean",
+"type": "jig",
+"key": "Gmajor",
+"abc": "|:D2B BAG|BdB A2B|GED G2A|B2B AGE|! D2B BAG|BdB A2B|GED G2A|1 BGE G2E:|2 BGE GBd||! |:e2e edB|ege edB|d2B def|gfe dBA|! G2A B2d|ege dBA|GED G2A|1 BGE GBd:|2 BGE G3||"
+},
+{
+"id": 106,
+"name": "The Swallowtail",
+"type": "jig",
+"key": "Adorian",
+"abc": "|:cBA eAA|cBA edc|BGG dGG|gfe dcB|! cBA eAA|cBA e2f|gfe dcB|cBA A2d:|! efg a2b|a2b age|efg a2b|age g2d|! efg a2b|a2b age|gfe dcB|cBA A2d:|"
+},
+{
+"id": 73,
+"name": "The Musical Priest",
+"type": "reel",
+"key": "Bminor",
+"abc": "|:BA|FBBA B2Bd|cBAf ecBA|FBBA B2Bd|cBAc B2:|! |:Bc|d2dc dfed|(3cBA eA fAeA|dcBc defb|afec B2:|! Bc|dBB2 bafb|afec ABce|dB B2 bafb|afec B2Bc|! dB B2 bafb|afec ABce|dcBc defb|afec B2|"
+},
+{
+"id": 1104,
+"name": "The Blackbird",
+"type": "hornpipe",
+"key": "Dmajor",
+"abc": "|:dc|B2d2 c2B2|ABAG ABcA|~dcde dcAF|GAGF D2DE|! F2FG A2fe|~dcde dcAF|GAGF D2D2|D6:|! |:de|f2d2 f2g2|abag fgaf|g2{a}gf gbaf|gagf d2de|! f2de f2g2|abag fgaf|gagf d2d2|defg abag|! fgaf gage|f2ed cA2B|c2de defg|a4 A3G|! FGAB =c3e|d^cAF GAGF|D2D2 D2:|"
+},
+{
+"id": 113,
+"name": "Toss The Feathers",
+"type": "reel",
+"key": "Edorian",
+"abc": "|:EBBB dBBB|EBBB FAFA|BE E2 BABc|dfed BAFA:|! Beed e2 de|fede fe e2|febe febe|fede fee2|! Beed e2 de|fede fa a2|b2bf a2af|egfe dBAF|"
+},
+{
+"id": 60,
+"name": "The Lilting Banshee",
+"type": "jig",
+"key": "Adorian",
+"abc": "|:EAA EAA|BAB G2A|Bee edB|def gfg|! eAA eAA|BAB G2A|Bee edB|dBA A3:|! eaa age|dBA G2A|Bee edB|def gfg|! eaa age|dBA G2A|Bee edB|dBA A3:|"
+},
+{
+"id": 83,
+"name": "The Rights Of Man",
+"type": "hornpipe",
+"key": "Eminor",
+"abc": "|:GA|B2A2 G2F2|EFGA B2ef|gfed edBd|cBAG A2GA|! BcAB GAFG|EFGA B2ef|gfed Bgfg|e2 E2 E2:|! |:ga|babg efga|babg egfe|d^cde fefg|afdf a2gf|! edef gfga|bgaf gfef|gfed Bgfg|e2 E2 E2:|"
+},
+{
+"id": 651,
+"name": "The Boys Of Bluehill",
+"type": "hornpipe",
+"key": "Dmajor",
+"abc": "|:FA|BA FA D2 FA|BA (3Bcd e2 de|fa gf eg fe|df ed B2 dB|! BA FA D2 FA|BA (3Bcd e2 de|fa gf eg fe|d2 f2 d2:|! |:fg|af df a2 g2|ef ga b2 ag|fa gf eg fe|df ed B2 dB|! BA FA D2 FA|BA (3Bcd e2 de|fa gf eg fe|d2 f2 d2:|"
+},
+{
+"id": 141,
+"name": "The Humours Of Tulla",
+"type": "reel",
+"key": "Gmajor",
+"abc": "|:G2DG EGDE|G2BG AGEF|G2DG EGDG|(3EFG AB c2BA:|! |:dBAB GB~B2|dB~B2 c2Bc|dBAB GBAB|(3EFG AB c2Bc:|"
+},
+{
+"id": 72,
+"name": "The Merry Blacksmith",
+"type": "reel",
+"key": "Dmajor",
+"abc": "|:AB|d2dA BAFA|ABdA BAFA|ABde fded|Beed egfe|! d3A BAFA-|ABdA BAFA-|ABde fdec|dBAF D2:|! |:fg|a2ag f2fe|d2dA BAFA-|ABde fded|Beed egfg|! abag fgfe|dcdA BAFA|ABde fdec|dBAF D2:|"
+},
+{
+"id": 64,
+"name": "The Maid Behind The Bar",
+"type": "reel",
+"key": "Dmajor",
+"abc": "|:FAAB AFED|FAAB ABde|fBBA Bcde|fBBA BcdA|! FAAB AFED|FAAB ABde|fBBA BcdB|AFEF D4:|! |:faab afde|fdad fd d2|efga beef|gebe gfeg|! fgaf bfaf|defd e2 de|fBBA BcdB|AFEF D4:|"
+}
+]

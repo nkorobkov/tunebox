@@ -1,5 +1,5 @@
 // Build of the try-it-without-an-account demo (demo.tunebox.net, hosted on
-// Cloudflare Pages): the same app, entered through demo.html → src/demo/main.jsx,
+// Cloudflare, see wrangler.jsonc): the same app, entered through demo.html → src/demo/main.jsx,
 // which swaps PocketBase for an in-page fake. No PWA plugin and no prerender.
 //   npm run dev:demo     → http://localhost:5174
 //   npm run build:demo   → dist-demo/

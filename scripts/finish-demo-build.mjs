@@ -1,6 +1,6 @@
 // Post-build step of `npm run build:demo`: turn dist-demo/ into a site for
-// demo.tunebox.net (Cloudflare Pages). demo.html becomes index.html (Pages
-// serves it for every unknown path, which is the SPA fallback), and files
+// demo.tunebox.net (Cloudflare, see wrangler.jsonc). demo.html becomes index.html (served
+// for every unknown path: the SPA fallback), and files
 // that belong only to tunebox.net are dropped: its CNAME, sitemap, the
 // standalone tune-collection pages and the PWA manifest.
 import { readdirSync, renameSync, rmSync, writeFileSync, existsSync } from 'node:fs';

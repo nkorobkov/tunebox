@@ -1,0 +1,14 @@
+// Cloudflare deploy of the demo (demo.tunebox.net): a static-assets-only Worker
+// serving `npm run build:demo`'s output. Workers Builds runs the build command,
+// then `npx wrangler deploy` reads this file. The main site is GitHub Pages.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // must match the Worker's name in the Cloudflare dashboard
+  "name": "tunebox-demo",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist-demo",
+    // unknown paths (/tune/…, /practice) get index.html — the SPA fallback
+    "not_found_handling": "single-page-application"
+  }
+}

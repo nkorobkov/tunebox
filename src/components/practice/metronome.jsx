@@ -39,7 +39,7 @@ export function useMetronomePlayer(tempo, defaultTimeSignature = '4/4') {
  * backing-track rate all follow it.
  */
 export function TempoControl({ tempo, onTempoChange, targetTempo = 0 }) {
-  const max = Math.max(180, targetTempo + 20);
+  const max = Math.max(300, targetTempo + 20);
   const adjust = (delta) => onTempoChange(Math.max(MIN_BPM, Math.min(max, tempo + delta)));
   const atTarget = targetTempo > 0 && tempo >= targetTempo;
 

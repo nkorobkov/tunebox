@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "abcjs/abcjs-audio.css";
 
+/* abcjs's player prints "(N BPM)" next to its tempo % in its own beat unit
+   (quarter notes for 4/4), which contradicts the app's beats-per-minute
+   (lib/tempo-units.js: a reel counts half notes). Keep the % control only. */
+.abcjs-tempo-wrapper > span { display: none; }
+
 /* Brand palette — anchored on the logo green (#389833). Use `brand-*`
    utilities for primary actions, links, and selected states. */
 @theme {

@@ -1,9 +1,13 @@
-import { useRef, useEffect } from 'preact/hooks';
+import { useState, useRef, useEffect } from 'preact/hooks';
 import { useMetronome } from '../../hooks/use-metronome';
 import { claimPlayback, releasePlayback } from '../../lib/exclusive-playback';
+import { showTempo, fromBeats, beatOf, beatOfMeter } from '../../lib/tempo-units';
+import { getMeter } from '../../lib/abc-utils';
 
 export const TIME_SIGNATURES = ['4/4', '3/4', '2/4', '6/8', '9/8', '12/8'];
-const MIN_BPM = 20;
+// The tempo control's range, in beats per minute (lib/tempo-units.js).
+const MIN_BEATS = 20;
+const MAX_BEATS = 150;
 
 export function MetronomeIcon({ class: cls }) {
   return (
@@ -17,16 +21,23 @@ export function MetronomeIcon({ class: cls }) {
 
 /**
  * The metronome as a practice sound source: starting it stops the generated
- * backing (and vice versa) through exclusive-playback.
+ * backing (and vice versa) through exclusive-playback. `tempo` is the stored
+ * quarter-note tempo; it clicks once per beat (lib/tempo-units.js), accenting
+ * the first beat of the bar: twice a bar for reels and jigs. With the tune's
+ * own time signature the beat comes from the tune type, otherwise from the
+ * picked signature.
  */
-export function useMetronomePlayer(tempo, defaultTimeSignature = '4/4') {
-  const { timeSignature, playing, start, stop, updateTimeSignature } = useMetronome(tempo, defaultTimeSignature);
+export function useMetronomePlayer(tempo, defaultTimeSignature = '4/4', tuneType) {
+  const [timeSignature, setTimeSignature] = useState(defaultTimeSignature);
+  useEffect(() => setTimeSignature(defaultTimeSignature), [defaultTimeSignature]);
+  const beat = tuneType && timeSignature === getMeter(tuneType) ? beatOf(tuneType) : beatOfMeter(timeSignature);
+  const { playing, start, stop } = useMetronome(tempo / beat.quarters, beat.perBar);
   const token = useRef({ stop: () => {} });
   token.current.stop = stop;
   useEffect(() => () => releasePlayback(token.current), []);
   return {
     timeSignature,
-    setTimeSignature: updateTimeSignature,
+    setTimeSignature,
     playing,
     play: () => { claimPlayback(token.current); start(); },
     stop: () => { stop(); releasePlayback(token.current); },
@@ -36,15 +47,20 @@ export function useMetronomePlayer(tempo, defaultTimeSignature = '4/4') {
 /**
  * Shared practice tempo: readout, steppers and a slider with a target tick.
  * `tempo` is owned by the card; metronome, backing, tune playback and
- * backing-track rate all follow it.
+ * backing-track rate all follow it. `tempo` and `targetTempo` are stored
+ * quarter-note tempos; everything shown here is in beats per minute for
+ * `tuneType` (lib/tempo-units.js), and picking the target's number reaches it.
  */
-export function TempoControl({ tempo, onTempoChange, targetTempo = 0 }) {
-  const max = Math.max(300, targetTempo + 20);
-  const adjust = (delta) => onTempoChange(Math.max(MIN_BPM, Math.min(max, tempo + delta)));
+export function TempoControl({ tempo, onTempoChange, targetTempo = 0, tuneType }) {
+  const beats = showTempo(tempo, tuneType);
+  const targetBeats = showTempo(targetTempo, tuneType);
+  const max = Math.max(MAX_BEATS, targetBeats + 20);
+  const set = (b) => onTempoChange(fromBeats(Math.max(MIN_BEATS, Math.min(max, b)), tuneType, targetTempo));
+  const adjust = (delta) => set(beats + delta);
   const atTarget = targetTempo > 0 && tempo >= targetTempo;
 
   const stepBtnClass = 'h-10 w-10 flex items-center justify-center border border-gray-300 rounded-md text-sm font-mono bg-white hover:bg-gray-100 active:bg-gray-200 cursor-pointer shrink-0';
-  const targetPct = targetTempo > 0 ? ((targetTempo - MIN_BPM) / (max - MIN_BPM)) * 100 : null;
+  const targetPct = targetBeats > 0 ? ((targetBeats - MIN_BEATS) / (max - MIN_BEATS)) * 100 : null;
 
   return (
     <>
@@ -54,7 +70,7 @@ export function TempoControl({ tempo, onTempoChange, targetTempo = 0 }) {
           <button onClick={() => adjust(-1)} aria-label="Decrease BPM by 1" class={stepBtnClass}>−</button>
         </div>
         <div class="text-center leading-none">
-          <span class={`text-3xl font-semibold ${atTarget ? 'text-brand-700 dark:text-brand-400' : 'text-gray-900'}`}>{tempo}</span>
+          <span class={`text-3xl font-semibold ${atTarget ? 'text-brand-700 dark:text-brand-400' : 'text-gray-900'}`}>{beats}</span>
           <span class="block text-[11px] text-gray-400 mt-1 uppercase tracking-wide">bpm</span>
         </div>
         <div class="flex items-center gap-1.5">
@@ -67,16 +83,16 @@ export function TempoControl({ tempo, onTempoChange, targetTempo = 0 }) {
           <div
             class="absolute -top-0.5 w-0.5 h-2 bg-gray-400 rounded pointer-events-none"
             style={{ left: `${targetPct}%` }}
-            title={`Target: ${targetTempo} BPM`}
+            title={`Target: ${targetBeats} BPM`}
           />
         )}
         <input
           type="range"
-          min={MIN_BPM}
+          min={MIN_BEATS}
           max={max}
-          value={tempo}
+          value={beats}
           aria-label="Practice tempo"
-          onInput={e => onTempoChange(Number(e.target.value))}
+          onInput={e => set(Number(e.target.value))}
           class="w-full block"
         />
       </div>

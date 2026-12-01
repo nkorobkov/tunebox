@@ -7,6 +7,7 @@ import { useAttachments } from '../../hooks/use-attachments';
 import { useConnectivity } from '../../lib/connectivity';
 import { buildAbcString, getDefaultTempo } from '../../lib/abc-utils';
 import { instrumentProficiency } from '../../lib/practice-algorithm';
+import { showTempo } from '../../lib/tempo-units';
 
 /**
  * One member of a set, shown with everything attached to it: its notation
@@ -50,10 +51,10 @@ export function SetTuneCard({ tune, position, instrument, canMoveUp, canMoveDown
                 }`}>
                   {prof === 'playing' ? 'Playing' : prof === 'learning' ? 'Learning' : 'Not started'} on {instrument}
                   {prof === 'learning' && data?.target_tempo > 0 && (
-                    <span class="ml-1 opacity-75">({data.current_tempo || 0}/{data.target_tempo})</span>
+                    <span class="ml-1 opacity-75">({showTempo(data.current_tempo || 0, tune.type)}/{showTempo(data.target_tempo, tune.type)})</span>
                   )}
                   {prof === 'playing' && data?.target_tempo > 0 && (
-                    <span class="ml-1 opacity-75">({data.target_tempo} BPM)</span>
+                    <span class="ml-1 opacity-75">({showTempo(data.target_tempo, tune.type)} BPM)</span>
                   )}
                 </span>
               )}
@@ -119,6 +120,7 @@ export function SetTuneCard({ tune, position, instrument, canMoveUp, canMoveDown
           <>
             <h4 class="text-xs font-medium text-gray-500 mb-2">Tune attachments ({attachments.length})</h4>
             <AttachmentList
+              tuneType={tune.type}
               attachments={attachments}
               onDelete={remove}
               onSetMainSource={setMainSource}

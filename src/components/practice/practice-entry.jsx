@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useConnectivity } from '../../lib/connectivity';
 import { practicedToday, dueInDays } from '../../lib/practice-algorithm';
+import { showTempo } from '../../lib/tempo-units';
 
 export function PracticeEntry({ userInstruments, selectedInstrument, onSelectInstrument, learning, playing, dueLearning = [], duePlaying = [], practicedCount = 0, todayEntries = null, notStarted, onStart, onStartLearning, allDoneForToday, onReviewAgain, allTags = [], selectedTags = [], onToggleTag }) {
   const { isOffline } = useConnectivity();
@@ -197,7 +198,7 @@ export function PracticeEntry({ userInstruments, selectedInstrument, onSelectIns
                     <span class="text-sm text-gray-800 truncate block">{tune.title}</span>
                     <span class="text-xs text-gray-400">
                       {tune.type && <span class="capitalize">{tune.type}</span>}
-                      {tune.canonical_tempo > 0 && <span> — {tune.canonical_tempo} BPM</span>}
+                      {tune.canonical_tempo > 0 && <span> — {showTempo(tune.canonical_tempo, tune.type)} BPM</span>}
                     </span>
                   </div>
                   <button
@@ -251,7 +252,7 @@ function TodayStats({ entries }) {
               </a>
               <span class="text-xs text-gray-500 shrink-0">
                 {list.length > 1 && `×${list.length} — `}
-                {latest.tempo_used > 0 ? `${latest.tempo_used} BPM` : ''}
+                {latest.tempo_used > 0 ? `${showTempo(latest.tempo_used, latest.type)} BPM` : ''}
               </span>
             </li>
           );

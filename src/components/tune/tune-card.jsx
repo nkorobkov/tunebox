@@ -1,5 +1,6 @@
 import { instrumentProficiency } from '../../lib/practice-algorithm';
 import { setHref } from '../../lib/sets';
+import { showTempo } from '../../lib/tempo-units';
 
 export function TuneCard({ tune, inSet = false, selectable = false, selected = false, onToggleSelect }) {
   const tags = (tune.labels || []).filter(l => l.type === 'tag');
@@ -58,7 +59,7 @@ export function TuneCard({ tune, inSet = false, selectable = false, selected = f
               >
                 {isPlaying ? 'Playing' : 'Learning'} on {name}
                 {!isPlaying && data.current_tempo > 0 && data.target_tempo > 0 && (
-                  <span class="ml-1 opacity-75">({data.current_tempo}/{data.target_tempo})</span>
+                  <span class="ml-1 opacity-75">({showTempo(data.current_tempo, tune.type)}/{showTempo(data.target_tempo, tune.type)})</span>
                 )}
               </span>
             );
@@ -86,7 +87,7 @@ export function TuneCard({ tune, inSet = false, selectable = false, selected = f
               >
                 {isPlaying ? 'Playing' : 'Learning'} on {name}
                 {!isPlaying && data.current_tempo > 0 && data.target_tempo > 0 && (
-                  <span class="ml-0.5 opacity-75">({data.current_tempo}/{data.target_tempo})</span>
+                  <span class="ml-0.5 opacity-75">({showTempo(data.current_tempo, tune.type)}/{showTempo(data.target_tempo, tune.type)})</span>
                 )}
               </span>
             );

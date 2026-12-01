@@ -9,6 +9,7 @@ import { TUNE_TYPES } from '../tune/tune-form';
 import { AbcViewer } from '../tune/abc-viewer';
 import { Button } from '../common/button';
 import { useConnectivity } from '../../lib/connectivity';
+import { fromBeats } from '../../lib/tempo-units';
 
 let nextId = 0;
 
@@ -277,7 +278,8 @@ export function FileImport({ createTune }) {
           title,
           type: item.type.trim() || undefined,
           setting_key: item.key.trim() || undefined,
-          canonical_tempo: item.tempo ? Number(item.tempo) : undefined,
+          // typed in beats per minute, stored in quarter notes (lib/tempo-units.js)
+          canonical_tempo: item.tempo ? fromBeats(Number(item.tempo), item.type.trim()) : undefined,
           abc: item.abcStatus === 'done' && item.abc.trim() ? item.abc : undefined,
           labels: [],
           instruments: {},

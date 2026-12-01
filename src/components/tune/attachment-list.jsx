@@ -7,6 +7,7 @@ import { canParseAbc } from '../../lib/sheet-music-abc';
 import { AbcViewer } from './abc-viewer';
 import { AbcPlayer } from './abc-player';
 import { Button } from '../common/button';
+import { showTempo, fromBeats } from '../../lib/tempo-units';
 
 // What accepting a parse would fill in, e.g. "ABC and key D"
 function describeFills(fills) {
@@ -59,7 +60,7 @@ const TYPE_OPTIONS = [
   { value: 'other', label: 'Other' },
 ];
 
-function AttachmentItem({ attachment, onDelete, onSetMainSource, onUpdate, onParseAbc, parsing, parsedFills, parsedTempo, onAcceptParsed, onDiscardParsed }) {
+function AttachmentItem({ attachment, tuneType, onDelete, onSetMainSource, onUpdate, onParseAbc, parsing, parsedFills, parsedTempo, onAcceptParsed, onDiscardParsed }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draftType, setDraftType] = useState('');
@@ -86,13 +87,17 @@ function AttachmentItem({ attachment, onDelete, onSetMainSource, onUpdate, onPar
 
   const startEdit = () => {
     setDraftType(attachment.type || '');
-    setDraftBpm(attachment.bpm > 0 ? String(attachment.bpm) : '');
+    setDraftBpm(attachment.bpm > 0 ? String(showTempo(attachment.bpm, tuneType)) : '');
     setEditing(true);
   };
 
   const handleEditSave = async () => {
     const data = { type: draftType };
-    if (draftUsesBpm) data.bpm = draftBpm ? Number(draftBpm) : 0;
+    if (draftUsesBpm) {
+      const shown = attachment.bpm > 0 ? String(showTempo(attachment.bpm, tuneType)) : '';
+      // untouched: keep the stored value exactly
+      data.bpm = draftBpm === shown ? (attachment.bpm || 0) : draftBpm ? fromBeats(Number(draftBpm), tuneType) : 0;
+    }
     // Leaving sheet_music invalidates the main-source designation.
     if (attachment.main_source && draftType !== 'sheet_music') data.main_source = false;
     setSavingEdit(true);
@@ -113,10 +118,10 @@ function AttachmentItem({ attachment, onDelete, onSetMainSource, onUpdate, onPar
           <div class="text-sm font-medium text-gray-800 truncate">
             {attachment.type ? (TYPE_LABELS[attachment.type] || attachment.type) : (isLink ? 'YouTube' : filename)}
             {attachment.label && attachment.type && ` (${attachment.label})`}
-            {attachment.type === 'backing_track' && attachment.bpm > 0 && ` — ${attachment.bpm} BPM`}
+            {attachment.type === 'backing_track' && attachment.bpm > 0 && ` — ${showTempo(attachment.bpm, tuneType)} BPM`}
           </div>
           <div class="flex items-center gap-2 text-xs text-gray-400 mt-0.5">
-            {attachment.type === 'recording' && attachment.bpm > 0 && <span>{attachment.bpm} BPM</span>}
+            {attachment.type === 'recording' && attachment.bpm > 0 && <span>{showTempo(attachment.bpm, tuneType)} BPM</span>}
             {attachment.main_source && <span class="text-brand-600 dark:text-brand-400 font-medium">Main source</span>}
             <span class="truncate">{isLink ? displayUrl : filename}</span>
           </div>
@@ -259,13 +264,14 @@ function AttachmentItem({ attachment, onDelete, onSetMainSource, onUpdate, onPar
   );
 }
 
-export function AttachmentList({ attachments, onDelete, onSetMainSource, onUpdate, onParseAbc, parsing, parsedFills, parsedTempo, onAcceptParsed, onDiscardParsed }) {
+// `tuneType`: attachment BPM is stored in quarter notes and shown/typed in beats (lib/tempo-units.js).
+export function AttachmentList({ attachments, tuneType, onDelete, onSetMainSource, onUpdate, onParseAbc, parsing, parsedFills, parsedTempo, onAcceptParsed, onDiscardParsed }) {
   if (!attachments.length) return null;
 
   return (
     <div class="space-y-2">
       {attachments.map(a => (
-        <AttachmentItem key={a.id} attachment={a} onDelete={onDelete} onSetMainSource={onSetMainSource} onUpdate={onUpdate} onParseAbc={onParseAbc} parsing={parsing} parsedFills={parsedFills} parsedTempo={parsedTempo} onAcceptParsed={onAcceptParsed} onDiscardParsed={onDiscardParsed} />
+        <AttachmentItem key={a.id} attachment={a} tuneType={tuneType} onDelete={onDelete} onSetMainSource={onSetMainSource} onUpdate={onUpdate} onParseAbc={onParseAbc} parsing={parsing} parsedFills={parsedFills} parsedTempo={parsedTempo} onAcceptParsed={onAcceptParsed} onDiscardParsed={onDiscardParsed} />
       ))}
     </div>
   );

@@ -10,7 +10,8 @@ import { Button } from '../components/common/button';
 import { useAuth } from '../lib/auth';
 import { pb } from '../lib/pb';
 import { getDefaultTempo } from '../lib/abc-utils';
-import { INITIAL_STABILITY, practicedToday, isDue, nextLearningTempo, getInstrumentData } from '../lib/practice-algorithm';
+import { INITIAL_STABILITY, practicedToday, isDue, suggestLearningTempo, getInstrumentData } from '../lib/practice-algorithm';
+import { beatOf, showTempo } from '../lib/tempo-units';
 import { LoadingIndicator } from '../components/loading-indicator';
 import {
   useTunesByInstrument, usePracticeSession, useTodayPractice,
@@ -19,10 +20,10 @@ import {
 } from '../hooks/use-practice';
 import { getTuneFromCache } from '../lib/tune-cache';
 
-function learningResultMsg(tempo, movedToPlaying, targetTempo) {
+function learningResultMsg(tempo, movedToPlaying, targetTempo, tuneType) {
   if (movedToPlaying) return `Moved to Playing! You've reached target tempo.`;
-  const next = Math.round(nextLearningTempo(tempo, targetTempo));
-  return `Good! We'll try ${next} BPM next time.`;
+  const { suggestion } = suggestLearningTempo(tempo, targetTempo, beatOf(tuneType).quarters);
+  return `Good! We'll try ${showTempo(suggestion, tuneType)} BPM next time.`;
 }
 
 const SET_MESSAGES = {
@@ -165,9 +166,9 @@ export function PracticePage({ tune: tuneIdParam, set: setKeyParam, session: ses
   // Today's practice log for the entry screen; paused during a session so it
   // refetches (and stays current) when the user comes back to the home view.
   const todayLog = useTodayPractice(!practicing && !showSummary ? instrument : null);
-  const titleById = new Map(allTunes.map(t => [t.id, t.title]));
+  const tuneById = new Map(allTunes.map(t => [t.id, t]));
   const todayEntries = todayLog
-    ? todayLog.map(e => ({ ...e, title: titleById.get(e.user_tune) || 'Deleted tune' }))
+    ? todayLog.map(e => ({ ...e, title: tuneById.get(e.user_tune)?.title || 'Deleted tune', type: tuneById.get(e.user_tune)?.type }))
     : null;
 
   const toggleTag = (tag) => {
@@ -231,7 +232,7 @@ export function PracticePage({ tune: tuneIdParam, set: setKeyParam, session: ses
         logEntry({ tune, mode: 'learning', tempo, prevTempo: current_tempo, outcome: res.movedToPlaying ? 'moved' : 'progress', durationSec });
         return res;
       },
-      (res) => learningResultMsg(tempo, res.movedToPlaying, target_tempo),
+      (res) => learningResultMsg(tempo, res.movedToPlaying, target_tempo, tune.type),
     );
   }, [singleTune, instrument, session, completePractice, logEntry]);
 
@@ -269,6 +270,7 @@ export function PracticePage({ tune: tuneIdParam, set: setKeyParam, session: ses
         logEntry({
           set: { key: item.key, name: item.name },
           tuneCount: item.tunes.length,
+          tuneType: item.tunes[0]?.type,
           mode: 'playing',
           tempo,
           outcome: rating,

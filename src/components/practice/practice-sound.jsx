@@ -42,10 +42,11 @@ function GearIcon({ class: cls }) {
  * arranges while it's the chosen mode). `backing` (from useBacking) is optional; without it,
  * or when the tune has no notation, only the metronome is offered.
  * `onBackingShown(bool)` reports when the backing is in use, so the sheet
- * music can show its chords.
+ * music can show its chords. Tempos are stored quarter-note tempos, shown in
+ * beats for `tuneType` (lib/tempo-units.js).
  */
-export function PracticeSound({ tempo, onTempoChange, targetTempo, defaultTimeSignature, backing = null, tunePlayer = null, mode: savedMode = 'metronome', onModeChange, onBackingShown }) {
-  const metronome = useMetronomePlayer(tempo, defaultTimeSignature);
+export function PracticeSound({ tempo, onTempoChange, targetTempo, tuneType, defaultTimeSignature, backing = null, tunePlayer = null, mode: savedMode = 'metronome', onModeChange, onBackingShown }) {
+  const metronome = useMetronomePlayer(tempo, defaultTimeSignature, tuneType);
   const [open, setOpen] = useState(false);
   const canBack = !!backing?.available;
   const canLoop = !!tunePlayer?.available;
@@ -87,7 +88,7 @@ export function PracticeSound({ tempo, onTempoChange, targetTempo, defaultTimeSi
 
   return (
     <div class="bg-white rounded-lg border border-gray-200 p-3 space-y-2.5">
-      <TempoControl tempo={tempo} onTempoChange={onTempoChange} targetTempo={targetTempo} />
+      <TempoControl tempo={tempo} onTempoChange={onTempoChange} targetTempo={targetTempo} tuneType={tuneType} />
       <div class="flex items-center gap-2">
         <button
           onClick={toggle}

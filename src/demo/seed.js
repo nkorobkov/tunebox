@@ -2,8 +2,11 @@
 // see seed-tunes.json) with instrument progress, tags, a set and practice
 // history, all dated relative to the moment the demo is first opened, so
 // something is always due and the charts always show recent progress.
+// Tempos below are written in beats per minute, as the app shows them, and
+// stored as quarter-note tempos (lib/tempo-units.js).
 import TUNES from './seed-tunes.json';
 import { buildAbcString, getDefaultTempo } from '../lib/abc-utils';
+import { fromBeats } from '../lib/tempo-units';
 
 export const DEMO_USER_ID = 'demouser000001';
 const DAY = 86400000;
@@ -33,8 +36,11 @@ export function makeSeed(now = Date.now()) {
   const db = { user_tunes: [], practice_log: [], attachments: [], set_attachments: [], feedback: [] };
   const bySession = new Map(TUNES.map(t => [t.id, t]));
 
-  const add = (sessionId, createdDaysAgo, { labels = [], instruments = {}, notes = '' } = {}) => {
+  const add = (sessionId, createdDaysAgo, { labels = [], instruments: inBeats = {}, notes = '' } = {}) => {
     const t = bySession.get(sessionId);
+    const instruments = Object.fromEntries(Object.entries(inBeats).map(([name, d]) => [name, {
+      ...d, current_tempo: fromBeats(d.current_tempo, t.type), target_tempo: fromBeats(d.target_tempo, t.type),
+    }]));
     const created = pbDate(at(createdDaysAgo, 12));
     const record = {
       id: id('tune'), collectionId: 'pbc_user_tunes', collectionName: 'user_tunes', user: DEMO_USER_ID,
@@ -74,7 +80,7 @@ export function makeSeed(now = Date.now()) {
       const when = pbDate(at(daysAgo));
       db.practice_log.push({
         id: id('log'), collectionId: 'pbc_practice_log', collectionName: 'practice_log', user: DEMO_USER_ID,
-        user_tune: tune.id, instrument, practiced_at: when, tempo_used: tempo, fluency_rating: rating,
+        user_tune: tune.id, instrument, practiced_at: when, tempo_used: fromBeats(tempo, tune.type), fluency_rating: rating,
         created: when, updated: when,
       });
     }

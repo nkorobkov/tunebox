@@ -1,4 +1,5 @@
 import { setHref } from '../../lib/sets';
+import { showTempo } from '../../lib/tempo-units';
 
 function WarnIcon({ class: cls = 'w-4 h-4' }) {
   return (
@@ -44,7 +45,7 @@ export function SetWarningBanner({ readiness, instrument }) {
                 <a href={`/tune/${tune.id}`} class="text-amber-800 hover:underline no-underline">{tune.title}</a>
                 {' — '}
                 {tune.instruments?.[instrument]
-                  ? `${tune.instruments[instrument].current_tempo || 0}/${tune.instruments[instrument].target_tempo || 0} BPM`
+                  ? `${showTempo(tune.instruments[instrument].current_tempo || 0, tune.type)}/${showTempo(tune.instruments[instrument].target_tempo || 0, tune.type)} BPM`
                   : `not started on ${instrument}`}
               </li>
             ))}

@@ -13,6 +13,7 @@ import {
   practicedToday,
 } from './practice-algorithm';
 import { getDefaultTempo } from './abc-utils';
+import { showTempo } from './tempo-units';
 
 /** Lowercase, strip punctuation, collapse whitespace. */
 export function normalizeSetName(name) {
@@ -70,7 +71,8 @@ export function findSet(tunes, key) {
  * Can this set be played straight through as one unit on `instrument`?
  * That needs every tune learned ('playing' proficiency) and all of them
  * sharing one target tempo — otherwise the tunes are practised separately
- * and we show a warning explaining what's in the way.
+ * and we show a warning explaining what's in the way. `tempo`/`tempos` are
+ * shown tempos (beats per minute), not stored ones.
  */
 export function setReadiness(tunes, instrument) {
   const list = tunes || [];
@@ -80,7 +82,8 @@ export function setReadiness(tunes, instrument) {
   for (const tune of list) {
     if (instrumentProficiency(tune, instrument) !== 'playing') notReady.push(tune);
     const target = tune.instruments?.[instrument]?.target_tempo || 0;
-    if (target > 0) tempos.add(target);
+    // compared as shown (beats per minute, lib/tempo-units.js)
+    if (target > 0) tempos.add(showTempo(target, tune.type));
   }
 
   const tempoList = [...tempos].sort((a, b) => a - b);

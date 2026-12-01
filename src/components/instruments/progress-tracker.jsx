@@ -1,9 +1,11 @@
 import { useState } from 'preact/hooks';
 import { useConnectivity } from '../../lib/connectivity';
+import { showTempo, fromBeats } from '../../lib/tempo-units';
 
 // `onAddToProfile(name)` (optional) is called when an instrument typed in via
 // "Other..." isn't in the user's profile yet, so it joins their instrument list.
-export function InstrumentProgress({ instruments, userInstruments, defaultTargetTempo = 0, onUpdate, onPractice, onAddToProfile }) {
+// Tempos are stored in quarter notes and shown/typed in beats for `tuneType` (lib/tempo-units.js).
+export function InstrumentProgress({ instruments, userInstruments, defaultTargetTempo = 0, tuneType, onUpdate, onPractice, onAddToProfile }) {
   const [adding, setAdding] = useState(false);
   const [newInstrument, setNewInstrument] = useState('');
   const [customMode, setCustomMode] = useState(false);
@@ -62,8 +64,8 @@ export function InstrumentProgress({ instruments, userInstruments, defaultTarget
             <div class="flex items-center gap-1">
               <input
                 type="number"
-                value={data.current_tempo || ''}
-                onChange={e => handleFieldChange(name, 'current_tempo', Number(e.target.value))}
+                value={showTempo(data.current_tempo, tuneType) || ''}
+                onChange={e => handleFieldChange(name, 'current_tempo', fromBeats(Number(e.target.value), tuneType, data.target_tempo))}
                 disabled={isOffline}
                 title={offlineTitle}
                 placeholder="BPM"
@@ -72,8 +74,8 @@ export function InstrumentProgress({ instruments, userInstruments, defaultTarget
               <span class="text-gray-400 text-xs">/</span>
               <input
                 type="number"
-                value={data.target_tempo || ''}
-                onChange={e => handleFieldChange(name, 'target_tempo', Number(e.target.value))}
+                value={showTempo(data.target_tempo, tuneType) || ''}
+                onChange={e => handleFieldChange(name, 'target_tempo', fromBeats(Number(e.target.value), tuneType))}
                 disabled={isOffline}
                 title={offlineTitle}
                 placeholder="Target"

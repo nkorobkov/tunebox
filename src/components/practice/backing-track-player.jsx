@@ -3,12 +3,15 @@ import { getFileUrl } from '../../hooks/use-attachments';
 import { parseYouTube } from '../../lib/youtube';
 import { YouTubeEmbed } from '../common/youtube-embed';
 import { useConnectivity } from '../../lib/connectivity';
+import { showTempo } from '../../lib/tempo-units';
 
 // Plays a backing-track attachment. File tracks use HTML5 audio playbackRate
 // (pitch preserved) to map the track's recorded BPM onto the practice tempo.
 // YouTube tracks just show the recorded BPM — speed changes happen inside
 // the embedded player's own controls.
-export function BackingTrackPlayer({ attachment, targetTempo }) {
+// `targetTempo` and `attachment.bpm` are stored quarter-note tempos; labels are
+// in beats for `tuneType` (lib/tempo-units.js).
+export function BackingTrackPlayer({ attachment, targetTempo, tuneType }) {
   const { isOffline } = useConnectivity();
 
   if (isOffline) {
@@ -21,10 +24,10 @@ export function BackingTrackPlayer({ attachment, targetTempo }) {
 
   const youtube = attachment.url ? parseYouTube(attachment.url) : null;
   if (youtube) {
-    return <YouTubeBackingTrack attachment={attachment} youtube={youtube} />;
+    return <YouTubeBackingTrack attachment={attachment} youtube={youtube} tuneType={tuneType} />;
   }
   if (attachment.url) return null; // non-YouTube link — nothing to play inline
-  return <AudioBackingTrack attachment={attachment} targetTempo={targetTempo} />;
+  return <AudioBackingTrack attachment={attachment} targetTempo={targetTempo} tuneType={tuneType} />;
 }
 
 function TrackTitle({ attachment, suffix }) {
@@ -54,14 +57,14 @@ function RateToggle({ atTarget, onChange, targetLabel, originalLabel }) {
   );
 }
 
-function AudioBackingTrack({ attachment, targetTempo }) {
+function AudioBackingTrack({ attachment, targetTempo, tuneType }) {
   const audioRef = useRef(null);
 
   const originalBpm = attachment.bpm > 0 ? attachment.bpm : null;
-  const target = targetTempo > 0 ? Math.round(targetTempo) : null;
+  const target = targetTempo > 0 ? targetTempo : null;
   // We can only adjust speed if we know both the recorded BPM and a target,
-  // and they actually differ.
-  const canRetempo = originalBpm && target && target !== originalBpm;
+  // and they actually differ (by more than rounding).
+  const canRetempo = originalBpm && target && Math.abs(target - originalBpm) > 0.01;
 
   const [atTarget, setAtTarget] = useState(canRetempo);
 
@@ -86,8 +89,8 @@ function AudioBackingTrack({ attachment, targetTempo }) {
           <RateToggle
             atTarget={atTarget}
             onChange={setAtTarget}
-            targetLabel={`${target} BPM`}
-            originalLabel={`Original${originalBpm ? ` (${originalBpm})` : ''}`}
+            targetLabel={`${showTempo(target, tuneType)} BPM`}
+            originalLabel={`Original${originalBpm ? ` (${showTempo(originalBpm, tuneType)})` : ''}`}
           />
         )}
       </div>
@@ -96,14 +99,14 @@ function AudioBackingTrack({ attachment, targetTempo }) {
   );
 }
 
-function YouTubeBackingTrack({ attachment, youtube }) {
+function YouTubeBackingTrack({ attachment, youtube, tuneType }) {
   const bpm = attachment.bpm > 0 ? attachment.bpm : null;
 
   return (
     <div class="bg-white rounded-lg border border-gray-200 p-3 space-y-2">
       <div class="flex items-center justify-between gap-2">
         <TrackTitle attachment={attachment} suffix=" (YouTube)" />
-        {bpm && <span class="text-xs text-gray-500 shrink-0">{bpm} BPM</span>}
+        {bpm && <span class="text-xs text-gray-500 shrink-0">{showTempo(bpm, tuneType)} BPM</span>}
       </div>
       <YouTubeEmbed videoId={youtube.id} start={youtube.start} title={attachment.label || 'Backing track'} />
     </div>

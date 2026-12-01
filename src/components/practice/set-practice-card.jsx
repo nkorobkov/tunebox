@@ -7,6 +7,7 @@ import { NotesContent } from '../tune/tune-notes';
 import { useAttachments } from '../../hooks/use-attachments';
 import { useSetAttachments } from '../../hooks/use-set-attachments';
 import { buildAbcString, getDefaultTempo, getMeter } from '../../lib/abc-utils';
+import { showTempo } from '../../lib/tempo-units';
 import { daysSince, getInstrumentData } from '../../lib/practice-algorithm';
 import { setHref } from '../../lib/sets';
 
@@ -43,7 +44,7 @@ function TuneBackingTracks({ tune, tempo }) {
     <div class="space-y-1.5">
       <p class="text-xs font-medium text-gray-500">{tune.title}</p>
       {backingTracks.map(bt => (
-        <BackingTrackPlayer key={bt.id} attachment={bt} targetTempo={tempo} />
+        <BackingTrackPlayer key={bt.id} attachment={bt} targetTempo={tempo} tuneType={tune.type} />
       ))}
     </div>
   );
@@ -108,7 +109,7 @@ export function SetPracticeCard({ item, instrument, onCompleteSet, onSkip }) {
           </p>
           <div class="flex items-center gap-3 mt-1 text-sm text-gray-400">
             <span>{instrument}</span>
-            {targetTempo > 0 && <span>Target: {targetTempo} BPM</span>}
+            {targetTempo > 0 && <span>Target: {showTempo(targetTempo, first.type)} BPM</span>}
           </div>
         </div>
         <span
@@ -121,12 +122,13 @@ export function SetPracticeCard({ item, instrument, onCompleteSet, onSkip }) {
       {/* Tempo + metronome */}
       <div class="space-y-1.5">
         <p class="text-sm text-gray-500">
-          Play all {item.tunes.length} tunes through at {targetTempo} BPM.
+          Play all {item.tunes.length} tunes through at {showTempo(targetTempo, first.type)} BPM.
         </p>
         <PracticeSound
           tempo={tempo}
           onTempoChange={setTempo}
           targetTempo={targetTempo}
+          tuneType={first.type}
           defaultTimeSignature={getMeter(first.type)}
         />
       </div>
@@ -135,7 +137,7 @@ export function SetPracticeCard({ item, instrument, onCompleteSet, onSkip }) {
       {backingTracks.length > 0 ? (
         <div class="space-y-2">
           {backingTracks.map(bt => (
-            <BackingTrackPlayer key={bt.id} attachment={bt} targetTempo={tempo} />
+            <BackingTrackPlayer key={bt.id} attachment={bt} targetTempo={tempo} tuneType={first.type} />
           ))}
         </div>
       ) : !setTracksLoading && (

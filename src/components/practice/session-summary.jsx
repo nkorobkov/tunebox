@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { Button } from '../common/button';
 import { practicedToday, isDue } from '../../lib/practice-algorithm';
 import { setHref } from '../../lib/sets';
+import { showTempo } from '../../lib/tempo-units';
 
 function fmtDuration(totalSec) {
   const m = Math.floor(totalSec / 60);
@@ -10,11 +11,14 @@ function fmtDuration(totalSec) {
 }
 
 function outcomeLabel(e) {
+  // stored tempos are quarter notes; shown in beats (lib/tempo-units.js)
+  const type = e.tune?.type ?? e.tuneType;
+  const tempo = showTempo(e.tempo, type);
   switch (e.outcome) {
-    case 'moved': return { text: `${e.tempo} BPM — moved to playing!`, cls: 'text-brand-700 dark:text-brand-400 font-medium' };
+    case 'moved': return { text: `${tempo} BPM — moved to playing!`, cls: 'text-brand-700 dark:text-brand-400 font-medium' };
     case 'progress': {
-      const gain = e.prevTempo > 0 ? e.tempo - e.prevTempo : 0;
-      return { text: gain > 0 ? `${e.tempo} BPM (+${gain})` : `${e.tempo} BPM`, cls: 'text-gray-600' };
+      const gain = e.prevTempo > 0 ? tempo - showTempo(e.prevTempo, type) : 0;
+      return { text: gain > 0 ? `${tempo} BPM (+${gain})` : `${tempo} BPM`, cls: 'text-gray-600' };
     }
     case 'struggle': return { text: 'Still working on it', cls: 'text-amber-700' };
     case 'easy': return { text: 'Easy', cls: 'text-brand-700 dark:text-brand-400' };

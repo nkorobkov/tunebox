@@ -130,23 +130,30 @@ function clampStability(s) {
  * Suggest a learning tempo based on last practiced tempo and target.
  * Progression:
  *   < 75% of target → +10%
- *   < 90% of target → +5 BPM
+ *   < 90% of target → +5 beats per minute (see lib/tempo-units.js)
  *   otherwise       → +2%
  * Returns { suggestion, isFirstTime }.
  */
-export function suggestLearningTempo(currentTempo, targetTempo) {
+export function suggestLearningTempo(currentTempo, targetTempo, quarters = 1) {
+  // Steps are taken in beats (`quarters` quarter notes per beat, see
+  // lib/tempo-units.js) so suggestions are whole numbers of what the user sees;
+  // tempos in and out are stored quarter-note tempos.
+  const targetBeats = targetTempo > 0 ? Math.round(targetTempo / quarters) : 0;
   if (!currentTempo || currentTempo <= 0) {
-    return { suggestion: 60, isFirstTime: true };
+    const first = targetBeats ? Math.min(60, Math.round(targetBeats * 0.75)) : 60;
+    return { suggestion: first * quarters, isFirstTime: true };
   }
-  const suggestion = Math.round(nextLearningTempo(currentTempo, targetTempo));
+  const beats = Math.round(nextLearningTempo(currentTempo, targetTempo, quarters) / quarters);
+  // reaching the number the target shows as reaches the target itself
+  const suggestion = targetBeats && beats >= targetBeats ? Math.max(beats * quarters, targetTempo) : beats * quarters;
   return { suggestion, isFirstTime: false };
 }
 
-export function nextLearningTempo(currentTempo, targetTempo) {
+export function nextLearningTempo(currentTempo, targetTempo, quarters = 1) {
   if (!targetTempo || targetTempo <= 0) return currentTempo * 1.10;
   const ratio = currentTempo / targetTempo;
   if (ratio < 0.75) return currentTempo * 1.10;
-  if (ratio < 0.90) return currentTempo + 5;
+  if (ratio < 0.90) return currentTempo + 5 * quarters; // +5 beats
   return currentTempo * 1.02;
 }
 

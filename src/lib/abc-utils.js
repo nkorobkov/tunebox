@@ -1,3 +1,5 @@
+import { fromBeats } from './tempo-units';
+
 const METERS = {
   'reel': '4/4',
   'hornpipe': '4/4',
@@ -11,17 +13,22 @@ const METERS = {
   'barndance': '4/4',
 };
 
-const DEFAULT_TEMPOS = {
-  'reel': 120,
+// Default (target) tempo of a new tune: typical session speed, in beats per
+// minute as the app shows them (lib/tempo-units.js: a reel counts half notes,
+// a jig dotted quarters). getDefaultTempo returns the stored quarter-note tempo.
+const DEFAULT_BEATS = {
+  'reel': 100,
   'hornpipe': 80,
-  'jig': 120,
-  'slip jig': 120,
-  'polka': 130,
+  'barndance': 80,
+  'march': 60,
+  'three-two': 80,
+  'jig': 110,
+  'slip jig': 110,
   'slide': 130,
-  'waltz': 90,
-  'mazurka': 90,
-  'march': 100,
-  'barndance': 112,
+  'polka': 130,
+  'waltz': 120,
+  'mazurka': 120,
+  'strathspey': 120,
 };
 
 export function getMeter(tuneType) {
@@ -29,7 +36,8 @@ export function getMeter(tuneType) {
 }
 
 export function getDefaultTempo(tuneType) {
-  return DEFAULT_TEMPOS[tuneType] || 100;
+  const beats = DEFAULT_BEATS[(tuneType || '').toLowerCase()];
+  return beats ? fromBeats(beats, tuneType) : 100;
 }
 
 export function parseAbcMeta(abc) {
@@ -52,7 +60,10 @@ export function parseAbcMeta(abc) {
 /**
  * Inject or replace Q: tempo header in ABC string so abcjs uses it natively.
  */
-export function setAbcTempo(abc, qpm) {
+export function setAbcTempo(abc, tempo) {
+  // ABC tempos are whole numbers; stored tempos can be fractional (a jig at
+  // 73 beats is 109.5 quarter notes, see lib/tempo-units.js)
+  const qpm = Math.round(tempo);
   // If ABC already has a Q: field, replace it
   if (/^Q:/m.test(abc)) {
     return abc.replace(/^Q:.*$/m, `Q:1/4=${qpm}`);

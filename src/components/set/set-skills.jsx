@@ -1,4 +1,5 @@
 import { instrumentProficiency } from '../../lib/practice-algorithm';
+import { showTempo } from '../../lib/tempo-units';
 
 const STATE_CLASS = {
   playing: 'bg-brand-50 text-brand-700 dark:text-brand-400',
@@ -30,7 +31,7 @@ export function SetSkills({ tunes }) {
     <div class="space-y-4">
       {instruments.map(instrument => {
         const targets = new Set(
-          tunes.map(t => t.instruments?.[instrument]?.target_tempo || 0).filter(Boolean)
+          tunes.map(t => showTempo(t.instruments?.[instrument]?.target_tempo || 0, t.type)).filter(Boolean)
         );
         return (
           <div key={instrument}>
@@ -53,7 +54,7 @@ export function SetSkills({ tunes }) {
                     <span class="flex items-center gap-2 shrink-0">
                       {data && (
                         <span class="text-xs text-gray-500" style="font-variant-numeric: tabular-nums">
-                          {data.current_tempo || 0} / {data.target_tempo || 0} BPM
+                          {showTempo(data.current_tempo || 0, tune.type)} / {showTempo(data.target_tempo || 0, tune.type)} BPM
                         </span>
                       )}
                       <span class={`text-xs px-1.5 py-0.5 rounded ${STATE_CLASS[state]}`}>{state}</span>

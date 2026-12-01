@@ -2,6 +2,7 @@ import { pb } from './pb';
 import { buildAbcString, getMeter } from './abc-utils';
 import { getFileUrl } from '../hooks/use-attachments';
 import { instrumentProficiency } from './practice-algorithm';
+import { showTempo } from './tempo-units';
 
 export function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -34,7 +35,7 @@ export function describeTuneData(tune) {
     const data = tune.instruments[name];
     const prof = instrumentProficiency(tune, name);
     const tempo = prof === 'learning' && data.target_tempo > 0
-      ? ` (${data.current_tempo || 0}/${data.target_tempo} BPM)`
+      ? ` (${showTempo(data.current_tempo || 0, tune.type)}/${showTempo(data.target_tempo, tune.type)} BPM)`
       : '';
     lines.push(`${prof} on ${name}${tempo}`);
   }
@@ -82,12 +83,13 @@ async function fetchPracticeLogs(tuneId) {
   return all;
 }
 
-function logsToCsv(logs) {
+// tempo_used is the stored quarter-note tempo; bpm is what the app shows (lib/tempo-units.js)
+function logsToCsv(logs, tuneType) {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const rows = logs.map(l =>
-    [l.practiced_at, l.instrument, l.tempo_used, l.fluency_rating].map(esc).join(',')
+    [l.practiced_at, l.instrument, l.tempo_used, showTempo(l.tempo_used || 0, tuneType), l.fluency_rating].map(esc).join(',')
   );
-  return ['practiced_at,instrument,tempo_used,fluency_rating', ...rows].join('\n') + '\n';
+  return ['practiced_at,instrument,tempo_used,bpm,fluency_rating', ...rows].join('\n') + '\n';
 }
 
 function folderName(title, used) {
@@ -117,7 +119,7 @@ export async function buildArchive(tunes, onProgress) {
 
     const logs = await fetchPracticeLogs(tune.id);
     if (logs.length) {
-      files[`${folder}/practice-history.csv`] = enc.encode(logsToCsv(logs));
+      files[`${folder}/practice-history.csv`] = enc.encode(logsToCsv(logs, tune.type));
     }
 
     const atts = await pb.collection('attachments').getList(1, 100, {
@@ -126,7 +128,7 @@ export async function buildArchive(tunes, onProgress) {
     const links = [];
     for (const att of atts.items) {
       if (att.url) {
-        links.push([att.type, att.label, att.bpm > 0 ? `${att.bpm} BPM` : '', att.url].filter(Boolean).join(' — '));
+        links.push([att.type, att.label, att.bpm > 0 ? `${showTempo(att.bpm, tune.type)} BPM` : '', att.url].filter(Boolean).join(' — '));
         continue;
       }
       try {

@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { parseAbcMeta, getDefaultTempo } from '../../lib/abc-utils';
+import { showTempo, fromBeats } from '../../lib/tempo-units';
 import { useConnectivity } from '../../lib/connectivity';
 
 export const TUNE_TYPES = ['reel', 'jig', 'slip jig', 'hornpipe', 'polka', 'slide', 'waltz', 'mazurka', 'march', 'barndance', 'other'];
@@ -8,7 +9,9 @@ export function TuneForm({ initial = {}, onSubmit, submitLabel = 'Save' }) {
   const [title, setTitle] = useState(initial.title || '');
   const [type, setType] = useState(initial.type || '');
   const [settingKey, setSettingKey] = useState(initial.setting_key || '');
-  const [canonicalTempo, setCanonicalTempo] = useState(initial.canonical_tempo || '');
+  // shown and typed in beats per minute; stored in quarter notes (lib/tempo-units.js)
+  const initialTempo = showTempo(initial.canonical_tempo || 0, initial.type) || '';
+  const [canonicalTempo, setCanonicalTempo] = useState(initialTempo);
   const [author, setAuthor] = useState(initial.author || '');
   const [abc, setAbc] = useState(initial.abc || '');
   const [notes, setNotes] = useState(initial.notes || '');
@@ -26,7 +29,10 @@ export function TuneForm({ initial = {}, onSubmit, submitLabel = 'Save' }) {
         title,
         type,
         setting_key: settingKey,
-        canonical_tempo: canonicalTempo ? Number(canonicalTempo) : null,
+        // untouched: keep the stored value exactly (the round trip through beats could shift it)
+        canonical_tempo: String(canonicalTempo) === String(initialTempo) && type === (initial.type || '')
+          ? (initial.canonical_tempo || null)
+          : canonicalTempo ? fromBeats(Number(canonicalTempo), type) : null,
         author,
         abc,
         notes,
@@ -125,7 +131,7 @@ export function TuneForm({ initial = {}, onSubmit, submitLabel = 'Save' }) {
               if (meta.author && !author) setAuthor(meta.author);
               if (meta.source && !sourceUrl) setSourceUrl(meta.source);
               if (meta.session_url && !sourceUrl) setSourceUrl(meta.session_url);
-              if (meta.type && !canonicalTempo) setCanonicalTempo(getDefaultTempo(meta.type));
+              if (meta.type && !canonicalTempo) setCanonicalTempo(showTempo(getDefaultTempo(meta.type), meta.type));
             }
           }}
           rows={8}

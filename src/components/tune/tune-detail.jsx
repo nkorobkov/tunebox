@@ -19,6 +19,7 @@ import { useSetTunes } from '../../hooks/use-sets';
 import { normalizeSetName, setHref, setReadiness } from '../../lib/sets';
 import { SetWarningBadge } from '../set/set-warning';
 import { buildAbcString, getDefaultTempo } from '../../lib/abc-utils';
+import { showTempo } from '../../lib/tempo-units';
 import { addKnownSet } from '../../lib/tag-store';
 import { useConnectivity } from '../../lib/connectivity';
 import { OfflineBanner } from '../common/offline-banner';
@@ -216,7 +217,7 @@ export function TuneDetail({ tune, onUpdate, onDelete, userInstruments, onAddIns
           <div class="flex items-center gap-3 mt-1 text-sm text-gray-500">
             {tune.type && <span class="capitalize">{tune.type}</span>}
             {tune.setting_key && <span>Key: {tune.setting_key}</span>}
-            {tune.canonical_tempo > 0 && <span>{tune.canonical_tempo} BPM</span>}
+            {tune.canonical_tempo > 0 && <span>{showTempo(tune.canonical_tempo, tune.type)} BPM</span>}
             {tune.author && <span>by {tune.author}</span>}
           </div>
           <div class="mt-2 hidden lg:block">
@@ -316,6 +317,7 @@ export function TuneDetail({ tune, onUpdate, onDelete, userInstruments, onAddIns
           instruments={tune.instruments || {}}
           userInstruments={userInstruments || []}
           defaultTargetTempo={tune.practice_tempo || tune.canonical_tempo || getDefaultTempo(tune.type)}
+          tuneType={tune.type}
           onUpdate={(instruments) => onUpdate({ instruments })}
           onPractice={practiceWithInstrument}
           onAddToProfile={onAddInstrumentToProfile}
@@ -362,6 +364,7 @@ export function TuneDetail({ tune, onUpdate, onDelete, userInstruments, onAddIns
           <p class="text-sm text-gray-400">No attachments yet.</p>
         ) : (
           <AttachmentList
+            tuneType={tune.type}
             attachments={attachments}
             onDelete={remove}
             onSetMainSource={setMainSource}
@@ -378,6 +381,7 @@ export function TuneDetail({ tune, onUpdate, onDelete, userInstruments, onAddIns
 
       {showUpload && (
         <AttachmentUpload
+          tuneType={tune.type}
           onUpload={uploadAndParse}
           offerParseAbc={canParse}
           initialUrl={uploadUrl}
@@ -386,7 +390,7 @@ export function TuneDetail({ tune, onUpdate, onDelete, userInstruments, onAddIns
       )}
 
       {showRecorder && (
-        <AudioRecorder onUpload={upload} onClose={() => setShowRecorder(false)} />
+        <AudioRecorder onUpload={upload} tuneType={tune.type} onClose={() => setShowRecorder(false)} />
       )}
 
       {/* External links */}

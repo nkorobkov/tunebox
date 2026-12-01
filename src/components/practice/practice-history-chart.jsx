@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'preact/hooks';
+import { showTempo } from '../../lib/tempo-units';
 
 // Ratings collapse into three status classes; colors live in index.css as
 // --chart-* variables (validated for CVD separation and contrast against
@@ -53,12 +54,13 @@ function Dot({ x, y, cls }) {
  * Compact tempo-over-practices chart: one dot per past practice (status color
  * by fluency rating), a connecting line, and a dashed target-tempo threshold.
  */
-export function PracticeHistoryChart({ entries, targetTempo }) {
+export function PracticeHistoryChart({ entries, targetTempo, tuneType }) {
   if (!entries || entries.length === 0) return null;
-  const points = entries.filter(e => e.tempo_used > 0);
+  // Stored tempos are quarter notes; the chart is drawn in beats (lib/tempo-units.js).
+  const points = entries.filter(e => e.tempo_used > 0).map(e => ({ ...e, tempo_used: showTempo(e.tempo_used, tuneType) }));
   if (points.length === 0) return null;
   // Inner component so the width-measuring effect runs on a mounted container.
-  return <Chart points={points} targetTempo={targetTempo} />;
+  return <Chart points={points} targetTempo={showTempo(targetTempo, tuneType)} />;
 }
 
 function Chart({ points, targetTempo }) {

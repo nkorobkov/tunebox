@@ -1,8 +1,10 @@
 import { useState, useRef, useCallback, useMemo, useEffect } from 'preact/hooks';
 import { Button } from '../common/button';
 import { Dialog } from '../common/dialog';
+import { fromBeats } from '../../lib/tempo-units';
 
-export function AudioRecorder({ onUpload, onClose }) {
+// BPM is typed in beats for `tuneType` and stored in quarter notes (lib/tempo-units.js).
+export function AudioRecorder({ onUpload, onClose, tuneType }) {
   const [state, setState] = useState('idle'); // idle | recording | stopped
   const [error, setError] = useState('');
   const [duration, setDuration] = useState(0);
@@ -78,7 +80,7 @@ export function AudioRecorder({ onUpload, onClose }) {
       await onUpload({
         file,
         type,
-        bpm: bpm ? Number(bpm) : undefined,
+        bpm: bpm ? fromBeats(Number(bpm), tuneType) : undefined,
         label: label || undefined,
       });
       onClose();

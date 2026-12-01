@@ -22,6 +22,18 @@ scheduled independently:
 }
 ```
 
+**Tempo units.** Stored tempos (`current_tempo`, `target_tempo`, and
+`practice_log.tempo_used`) are quarter notes per minute — the unit the players
+use. The UI shows and takes them in *beats* per minute, counted the trad way
+(a reel in half notes, a jig in dotted quarters; the table is in
+`src/lib/tempo-units.js`), so the 156 above shows as 78 on a reel. All the
+comparisons in this document are on stored values and were not changed by
+that. The learning ladder (`suggestLearningTempo`: +10% / +5 / +2%) takes its
+fixed +5 step and its rounding in beats, so suggestions are whole numbers of
+what the user sees; a first-time suggestion is 60 beats, or 75% of the target
+if that's lower; and picking the number a target shows as reaches the target
+(`fromBeats` snaps to it).
+
 There is no separate schedule table and no stored due date. Due-ness is derived
 from `stability` + `last_practiced` every time the queue is built, so changing
 the rules changes everyone's schedule immediately — except `stability` itself,

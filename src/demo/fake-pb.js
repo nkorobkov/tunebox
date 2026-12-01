@@ -9,7 +9,7 @@ import { makeSeed, makeDemoUser, DEMO_USER_ID } from './seed';
 const PB_URL = (import.meta.env.VITE_PB_URL || 'https://pb.home.nkorobkov.com').replace(/\/$/, '');
 const OMR_URL = (import.meta.env.VITE_OMR_URL || 'https://omr.tunebox.net').replace(/\/$/, '');
 const DB_KEY = 'tunebox_demo_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2; // 2: seed tempos re-expressed in beats (lib/tempo-units.js)
 const SIGN_UP = 'Sign up at tunebox.net to use this — it isn’t available in the demo.';
 
 const pbDate = (ms) => new Date(ms).toISOString().replace('T', ' ');
@@ -170,12 +170,14 @@ export function installDemo() {
   localStorage.setItem('pocketbase_auth', JSON.stringify({ token: TOKEN, record: state.user }));
 
   const realFetch = window.fetch.bind(window);
+  // relative in development (`/omr-api`, proxied by vite), absolute in production
+  const OMR_PREFIX = new URL(OMR_URL, location.href).href;
   window.fetch = async (input, init = {}) => {
     const request = input instanceof Request ? input : null;
     const url = new URL(request ? request.url : String(input), location.href);
     const method = (init.method || request?.method || 'GET').toUpperCase();
 
-    if (url.origin === new URL(OMR_URL).origin) {
+    if (url.href.startsWith(OMR_PREFIX)) {
       return json({ error: { code: 'demo', message: 'The sheet music scanner isn’t available in the demo. Try it at tunebox.net/play-sheet-music.' } }, 403);
     }
     if (url.href.startsWith(PB_URL)) {

@@ -28,6 +28,8 @@ export function SetPage({ name: setNameParam }) {
 
   const set = findSet(tunes, setNameParam);
   const setTunes = set?.tunes || [];
+  // the set's backing-track BPM is counted like its first tune (lib/tempo-units.js)
+  const setType = setTunes[0]?.type;
 
   const instrumentOptions = [...new Set([
     ...(user?.instruments || []),
@@ -182,6 +184,7 @@ export function SetPage({ name: setNameParam }) {
           ) : (
             <AttachmentList
               attachments={assets.attachments}
+              tuneType={setType}
               onDelete={assets.remove}
               onUpdate={assets.update}
             />
@@ -216,11 +219,12 @@ export function SetPage({ name: setNameParam }) {
       {showUpload && (
         <AttachmentUpload
           onUpload={assets.upload}
+          tuneType={setType}
           onClose={() => setShowUpload(false)}
         />
       )}
       {showRecorder && (
-        <AudioRecorder onUpload={assets.upload} onClose={() => setShowRecorder(false)} />
+        <AudioRecorder onUpload={assets.upload} tuneType={setType} onClose={() => setShowRecorder(false)} />
       )}
     </Shell>
   );

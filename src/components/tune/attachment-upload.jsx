@@ -4,6 +4,7 @@ import { isYouTubeUrl } from '../../lib/youtube';
 import { Button } from '../common/button';
 import { Dialog } from '../common/dialog';
 import { canParseAbc } from '../../lib/sheet-music-abc';
+import { fromBeats } from '../../lib/tempo-units';
 
 const FILE_TYPES = [
   { value: '', label: 'No type' },
@@ -32,7 +33,8 @@ function autoDetectType(filename) {
   return '';
 }
 
-export function AttachmentUpload({ onUpload, onClose, initialUrl = '', offerParseAbc = false }) {
+// BPM is typed in beats for `tuneType` and stored in quarter notes (lib/tempo-units.js).
+export function AttachmentUpload({ onUpload, onClose, initialUrl = '', offerParseAbc = false, tuneType }) {
   const [mode, setMode] = useState(initialUrl ? 'link' : 'file');
   const [file, setFile] = useState(null);
   const [url, setUrl] = useState(initialUrl);
@@ -80,7 +82,7 @@ export function AttachmentUpload({ onUpload, onClose, initialUrl = '', offerPars
         file: isLink ? undefined : file,
         url: isLink ? url.trim() : undefined,
         type: type || undefined,
-        bpm: bpm && showBpm ? Number(bpm) : undefined,
+        bpm: bpm && showBpm ? fromBeats(Number(bpm), tuneType) : undefined,
         label: label || undefined,
         parseAbc: !!(showParse && parseAbc),
       });

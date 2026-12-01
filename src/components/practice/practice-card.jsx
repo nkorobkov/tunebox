@@ -18,6 +18,7 @@ import { usePracticeHistory } from '../../hooks/use-practice-history';
 import { NotesContent } from '../tune/tune-notes';
 import { buildAbcString, getDefaultTempo, getMeter } from '../../lib/abc-utils';
 import { daysSince, getInstrumentData, instrumentProficiency, suggestLearningTempo } from '../../lib/practice-algorithm';
+import { beatOf, showTempo } from '../../lib/tempo-units';
 
 export function useElapsedSeconds() {
   const [seconds, setSeconds] = useState(0);
@@ -48,7 +49,9 @@ export function PracticeCard({ tune, instrument, onCompleteLearning, onStruggleL
   const isLearning = instrumentProficiency(tune, instrument) === 'learning';
   const fallbackTempo = tune.canonical_tempo || getDefaultTempo(tune.type);
   const instData = getInstrumentData(tune, instrument, fallbackTempo);
-  const { suggestion, isFirstTime } = suggestLearningTempo(instData.current_tempo, instData.target_tempo);
+  const { suggestion, isFirstTime } = suggestLearningTempo(instData.current_tempo, instData.target_tempo, beatOf(tune.type).quarters);
+  // tempos are stored in quarter notes; everything shown is in beats (lib/tempo-units.js)
+  const bpm = (t) => showTempo(t, tune.type);
 
   const [tempo, setTempo] = useState(isLearning ? suggestion : instData.target_tempo);
   const [transpose, setTranspose] = useState(tune.transpose || 0);
@@ -90,8 +93,8 @@ export function PracticeCard({ tune, instrument, onCompleteLearning, onStruggleL
   const hint = isLearning
     ? (isFirstTime
       ? `First time on ${instrument} — start where it feels comfortable`
-      : `Last time ${instData.current_tempo} BPM — try ${suggestion} today`)
-    : `You know this one — play it at ${instData.target_tempo} BPM`;
+      : `Last time ${bpm(instData.current_tempo)} BPM — try ${bpm(suggestion)} today`)
+    : `You know this one — play it at ${bpm(instData.target_tempo)} BPM`;
 
   // The play tile plays the tune's source recording — first source
   // attachment that is an audio file or a YouTube link.
@@ -116,6 +119,7 @@ export function PracticeCard({ tune, instrument, onCompleteLearning, onStruggleL
           tempo={tempo}
           onTempoChange={setTempo}
           targetTempo={instData.target_tempo}
+          tuneType={tune.type}
           defaultTimeSignature={getMeter(tune.type)}
           backing={backing}
           tunePlayer={tunePlayer}
@@ -129,7 +133,7 @@ export function PracticeCard({ tune, instrument, onCompleteLearning, onStruggleL
       {sourceTrack && <TrackPlayer key={sourceTrack.id} attachment={sourceTrack} />}
       {backingTracks.length > 0 && (
         <div class="space-y-2">
-          {backingTracks.map(bt => <BackingTrackPlayer key={bt.id} attachment={bt} targetTempo={tempo} />)}
+          {backingTracks.map(bt => <BackingTrackPlayer key={bt.id} attachment={bt} targetTempo={tempo} tuneType={tune.type} />)}
         </div>
       )}
 
@@ -142,8 +146,8 @@ export function PracticeCard({ tune, instrument, onCompleteLearning, onStruggleL
             class="w-full py-4 rounded-lg text-white font-semibold cursor-pointer disabled:opacity-50 bg-brand-600 hover:bg-brand-700"
           >
             {meetsTarget
-              ? `Practiced at ${tempo} BPM — move to Playing!`
-              : `Played it cleanly at ${tempo} BPM`}
+              ? `Practiced at ${bpm(tempo)} BPM — move to Playing!`
+              : `Played it cleanly at ${bpm(tempo)} BPM`}
           </button>
           <div class="flex items-center justify-center gap-6 py-1.5">
             <button
@@ -199,7 +203,7 @@ export function PracticeCard({ tune, instrument, onCompleteLearning, onStruggleL
         )}
       </div>
 
-      <PracticeHistoryChart entries={history} targetTempo={instData.target_tempo} />
+      <PracticeHistoryChart entries={history} targetTempo={instData.target_tempo} tuneType={tune.type} />
     </div>
   );
 }
@@ -225,7 +229,7 @@ function TuneHeader({ tune, instrument, targetTempo }) {
         {tune.type && <span class="capitalize">{tune.type}</span>}
         {tune.setting_key && <span>Key: {tune.setting_key}</span>}
         <span class="text-gray-400">{instrument}</span>
-        {targetTempo > 0 && <span class="text-gray-400">Target: {targetTempo} BPM</span>}
+        {targetTempo > 0 && <span class="text-gray-400">Target: {showTempo(targetTempo, tune.type)} BPM</span>}
       </div>
     </div>
   );

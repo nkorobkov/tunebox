@@ -5,8 +5,9 @@ import { scheduleClick } from '../lib/click';
 const SCHEDULE_AHEAD = 0.1; // seconds to schedule into the future
 const LOOKAHEAD_MS = 25;    // how often the scheduler runs (ms)
 
-// `bpm`: clicks per minute; `beatsPerBar`: the first of every N clicks is accented.
-export function useMetronome(initialBpm = 120, initialBeatsPerBar = 4) {
+// `bpm`: clicks per minute; `accentEvery`: the first of every N clicks is
+// accented (a bar, or two); 0 = no accent.
+export function useMetronome(initialBpm = 120, initialAccentEvery = 4) {
   const [bpm, setBpm] = useState(initialBpm);
   const [playing, setPlaying] = useState(false);
   const audioCtxRef = useRef(null);
@@ -15,7 +16,7 @@ export function useMetronome(initialBpm = 120, initialBeatsPerBar = 4) {
   const beatRef = useRef(0);
   // Refs for current values so the scheduler always sees latest
   const bpmRef = useRef(bpm);
-  const perBarRef = useRef(initialBeatsPerBar);
+  const accentRef = useRef(initialAccentEvery);
 
   const getCtx = () => {
     if (!audioCtxRef.current) {
@@ -33,12 +34,12 @@ export function useMetronome(initialBpm = 120, initialBeatsPerBar = 4) {
 
     const scheduler = () => {
       const currentBpm = bpmRef.current;
-      const currentBeats = perBarRef.current;
+      const every = accentRef.current;
       const secondsPerBeat = 60.0 / currentBpm;
 
       while (nextNoteTimeRef.current < ctx.currentTime + SCHEDULE_AHEAD) {
-        scheduleClick(ctx, nextNoteTimeRef.current, beatRef.current === 0);
-        beatRef.current = (beatRef.current + 1) % currentBeats;
+        scheduleClick(ctx, nextNoteTimeRef.current, every > 0 && beatRef.current % every === 0);
+        beatRef.current += 1;
         nextNoteTimeRef.current += secondsPerBeat;
       }
     };
@@ -76,8 +77,8 @@ export function useMetronome(initialBpm = 120, initialBeatsPerBar = 4) {
   }, [initialBpm]);
 
   useEffect(() => {
-    perBarRef.current = initialBeatsPerBar;
-  }, [initialBeatsPerBar]);
+    accentRef.current = initialAccentEvery;
+  }, [initialAccentEvery]);
 
   // Cleanup on unmount — stop scheduler and close AudioContext
   useEffect(() => {

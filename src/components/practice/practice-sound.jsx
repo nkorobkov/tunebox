@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'preact/hooks';
-import { TempoControl, useMetronomePlayer, MetronomeIcon, TIME_SIGNATURES } from './metronome';
+import { TempoControl, useMetronomePlayer, MetronomeIcon, TIME_SIGNATURES, ACCENTS } from './metronome';
 import { BackingOptions } from './backing';
 import { PlayIcon, StopIcon } from './tool-tile';
 import { LoopIcon, LoopPicker, ProgressTrack } from './tune-player';
@@ -131,16 +131,28 @@ export function PracticeSound({ tempo, onTempoChange, targetTempo, tuneType, def
           {mode === 'loop' ? (
             <LoopPicker player={tunePlayer} />
           ) : mode === 'metronome' ? (
-            <label class="flex items-center justify-between gap-3 text-sm text-gray-700">
-              Time signature
-              <select
-                value={metronome.timeSignature}
-                onChange={e => metronome.setTimeSignature(e.target.value)}
-                class="text-sm font-mono border border-gray-300 rounded-md px-2 py-1 bg-white"
-              >
-                {TIME_SIGNATURES.map(ts => <option key={ts} value={ts}>{ts}</option>)}
-              </select>
-            </label>
+            <div class="space-y-2">
+              <label class="flex items-center justify-between gap-3 text-sm text-gray-700">
+                Time signature
+                <select
+                  value={metronome.timeSignature}
+                  onChange={e => metronome.setTimeSignature(e.target.value)}
+                  class="text-sm font-mono border border-gray-300 rounded-md px-2 py-1 bg-white"
+                >
+                  {TIME_SIGNATURES.map(ts => <option key={ts} value={ts}>{ts}</option>)}
+                </select>
+              </label>
+              <label class="flex items-center justify-between gap-3 text-sm text-gray-700">
+                Accent
+                <select
+                  value={metronome.accent}
+                  onChange={e => metronome.setAccent(e.target.value)}
+                  class="text-sm border border-gray-300 rounded-md px-2 py-1 bg-white"
+                >
+                  {ACCENTS.map(a => <option key={a.id} value={a.id}>{a.label}</option>)}
+                </select>
+              </label>
+            </div>
           ) : (
             <BackingOptions backing={backing} />
           )}

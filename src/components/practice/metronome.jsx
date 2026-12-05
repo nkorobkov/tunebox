@@ -5,6 +5,16 @@ import { showTempo, fromBeats, beatOf, beatOfMeter } from '../../lib/tempo-units
 import { getMeter } from '../../lib/abc-utils';
 
 export const TIME_SIGNATURES = ['4/4', '3/4', '2/4', '6/8', '9/8', '12/8'];
+// Where the strong click falls: the first beat of every bar (default), of
+// every other bar (two-bar phrases), or nowhere. Remembered per device.
+export const ACCENTS = [{ id: 'bar', label: 'Every bar' }, { id: '2bars', label: 'Every 2 bars' }, { id: 'off', label: 'Off' }];
+const ACCENT_KEY = 'tunebox.metronomeAccent';
+function loadAccent() {
+  try {
+    const a = localStorage.getItem(ACCENT_KEY);
+    return ACCENTS.some(x => x.id === a) ? a : 'bar';
+  } catch { return 'bar'; }
+}
 // The tempo control's range, in beats per minute (lib/tempo-units.js).
 const MIN_BEATS = 20;
 const MAX_BEATS = 150;
@@ -23,21 +33,30 @@ export function MetronomeIcon({ class: cls }) {
  * The metronome as a practice sound source: starting it stops the generated
  * backing (and vice versa) through exclusive-playback. `tempo` is the stored
  * quarter-note tempo; it clicks once per beat (lib/tempo-units.js), accenting
- * the first beat of the bar: twice a bar for reels and jigs. With the tune's
+ * the first beat of the bar (or of every other bar, or none: the accent
+ * setting) — twice a bar for reels and jigs. With the tune's
  * own time signature the beat comes from the tune type, otherwise from the
  * picked signature.
  */
 export function useMetronomePlayer(tempo, defaultTimeSignature = '4/4', tuneType) {
   const [timeSignature, setTimeSignature] = useState(defaultTimeSignature);
   useEffect(() => setTimeSignature(defaultTimeSignature), [defaultTimeSignature]);
+  const [accent, setAccent] = useState(loadAccent);
+  const chooseAccent = (a) => {
+    setAccent(a);
+    try { localStorage.setItem(ACCENT_KEY, a); } catch { /* private mode */ }
+  };
   const beat = tuneType && timeSignature === getMeter(tuneType) ? beatOf(tuneType) : beatOfMeter(timeSignature);
-  const { playing, start, stop } = useMetronome(tempo / beat.quarters, beat.perBar);
+  const accentEvery = accent === 'off' ? 0 : accent === '2bars' ? beat.perBar * 2 : beat.perBar;
+  const { playing, start, stop } = useMetronome(tempo / beat.quarters, accentEvery);
   const token = useRef({ stop: () => {} });
   token.current.stop = stop;
   useEffect(() => () => releasePlayback(token.current), []);
   return {
     timeSignature,
     setTimeSignature,
+    accent,
+    setAccent: chooseAccent,
     playing,
     play: () => { claimPlayback(token.current); start(); },
     stop: () => { stop(); releasePlayback(token.current); },
